@@ -1,0 +1,1 @@
+namespace AutoCell.Demo.Models{ public class AxisState{ public bool ServoOn{get;set;} public bool Homed{get;set;} public bool Busy{get;set;} public bool Alarm{get;set;} public double Position{get;set;} public double Velocity{get;set;} }}

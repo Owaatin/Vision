@@ -1,0 +1,121 @@
+<Window x:Class="AutoCell.Demo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AutoCell Demo (Motion + Vision + SQL Server)" Width="1180" Height="760"
+        WindowStartupLocation="CenterScreen" SnapsToDevicePixels="True" UseLayoutRounding="True">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <DockPanel Grid.Row="0" Margin="10">
+      <TextBlock Text="Adapter:" VerticalAlignment="Center"/>
+      <ComboBox Width="160" SelectedItem="{Binding SelectedAdapter}" Margin="6,0,12,0">
+        <ComboBoxItem Content="MockCard"/>
+        <ComboBoxItem Content="NativeCard (stub)"/>
+      </ComboBox>
+      <Button Content="{Binding ConnectButtonText}" Command="{Binding ToggleConnectCommand}" Padding="10,5" Margin="0,0,8,0"/>
+      <Button Content="Servo ON" Command="{Binding ServoOnCommand}" Padding="10,5" Margin="0,0,8,0"/>
+      <Button Content="Home" Command="{Binding HomeCommand}" Padding="10,5" Margin="0,0,8,0"/>
+      <Separator Width="12"/>
+      <TextBlock Text="JogVel:" VerticalAlignment="Center"/>
+      <TextBox Width="80" Text="{Binding JogVelocity}" Margin="6,0,8,0"/>
+      <Button Content="Jog -" Command="{Binding JogNegativeCommand}" Padding="10,5" Margin="0,0,4,0"/>
+      <Button Content="停" Command="{Binding JogStopCommand}" Padding="10,5" Margin="0,0,4,0"/>
+      <Button Content="Jog +" Command="{Binding JogPositiveCommand}" Padding="10,5" Margin="0,0,12,0"/>
+      <TextBlock Text="Pos:" VerticalAlignment="Center"/>
+      <TextBlock Text="{Binding Position, StringFormat=F3}" FontWeight="Bold" VerticalAlignment="Center" Margin="6,0,12,0"/>
+      <TextBlock Text="{Binding Status}" VerticalAlignment="Center"/>
+    </DockPanel>
+
+    <Grid Grid.Row="1" Margin="10">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="2*"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <GroupBox Header="视觉" Margin="0,0,8,0">
+        <Grid Margin="10">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+
+          <WrapPanel Grid.Row="0" Margin="0,0,0,6">
+            <TextBlock Text="图片/视频路径:" VerticalAlignment="Center"/>
+            <TextBox Text="{Binding CameraPath}" Width="360" Margin="6,0,6,0"/>
+            <Button Content="浏览" Command="{Binding BrowseCameraPathCommand}" Margin="0,0,8,0"/>
+            <TextBlock Text="模板路径:" VerticalAlignment="Center"/>
+            <TextBox Text="{Binding TemplatePath}" Width="280" Margin="6,0,6,0"/>
+            <Button Content="浏览模板" Command="{Binding BrowseTemplatePathCommand}" Margin="0,0,8,0"/>
+            <TextBlock Text="模式:" VerticalAlignment="Center"/>
+            <ComboBox Width="120" SelectedItem="{Binding DetectMode}" Margin="6,0,6,0">
+              <ComboBoxItem Content="ORB"/>
+              <ComboBoxItem Content="EdgeGeo"/>
+            </ComboBox>
+            <Button Content="采集一帧" Command="{Binding GrabOnceCommand}" Margin="0,0,8,0"/>
+            <Button Content="检测" Command="{Binding DetectCommand}" />
+          </WrapPanel>
+
+          <Border Grid.Row="1" BorderBrush="#DDD" BorderThickness="1" CornerRadius="6" Padding="6">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <ScrollViewer><Image Source="{Binding PreviewImage}" Stretch="Uniform"/></ScrollViewer>
+              <Separator Grid.Column="1" Width="10"/>
+              <StackPanel Grid.Column="2">
+                <TextBlock Text="检测结果" FontWeight="Bold" Margin="0,0,0,6"/>
+                <TextBlock Text="{Binding DetectStatus}"/>
+                <TextBlock Text="{Binding DetectScore, StringFormat=Score: {0:F2}}"/>
+                <TextBlock Text="{Binding DetectPoint, StringFormat=像素: {0}}"/>
+                <TextBlock Text="{Binding WorldPoint, StringFormat=世界(mm): {0}}"/>
+                <Separator Margin="0,8,0,8"/>
+                <TextBlock Text="灯光："/>
+                <StackPanel Orientation="Horizontal">
+                  <CheckBox Content="开" IsChecked="{Binding LightOn}" Margin="0,0,12,0"/>
+                  <TextBlock Text="亮度(0-255):" VerticalAlignment="Center"/>
+                  <TextBox Width="60" Text="{Binding LightIntensity}" Margin="6,0,0,0"/>
+                </StackPanel>
+                <Button Content="应用灯光" Command="{Binding ApplyLightCommand}" Margin="0,8,0,0"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
+            <TextBlock Text="SQL Server 连接串:" VerticalAlignment="Center"/>
+            <TextBox Text="{Binding SqlConnectionString}" Width="540" Margin="6,0,8,0"/>
+            <Button Content="连接" Command="{Binding ConnectDbCommand}" Margin="0,0,8,0"/>
+            <Button Content="建表" Command="{Binding EnsureTableCommand}" Margin="0,0,8,0"/>
+            <Button Content="保存结果" Command="{Binding SaveRecordCommand}"/>
+          </StackPanel>
+        </Grid>
+      </GroupBox>
+
+      <GroupBox Header="历史记录" Grid.Column="1">
+        <DockPanel Margin="6">
+          <Button Content="刷新" DockPanel.Dock="Top" Command="{Binding LoadRecordsCommand}" Margin="0,0,0,6"/>
+          <DataGrid ItemsSource="{Binding Records}" AutoGenerateColumns="False" IsReadOnly="True">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="时间" Binding="{Binding Time}"/>
+              <DataGridTextColumn Header="X" Binding="{Binding X}"/>
+              <DataGridTextColumn Header="Y" Binding="{Binding Y}"/>
+              <DataGridTextColumn Header="Score" Binding="{Binding Score}"/>
+              <DataGridTextColumn Header="状态" Binding="{Binding Status}"/>
+              <DataGridTextColumn Header="备注" Binding="{Binding Notes}"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </GroupBox>
+    </Grid>
+
+    <StatusBar Grid.Row="2">
+      <StatusBarItem><TextBlock Text="{Binding AxisStatus}"/></StatusBarItem>
+    </StatusBar>
+  </Grid>
+</Window>

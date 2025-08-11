@@ -1,0 +1,1 @@
+using System; namespace AutoCell.Demo.Models{ public class DetectionRecord{ public DateTime Time{get;set;} public double X{get;set;} public double Y{get;set;} public double Score{get;set;} public string Status{get;set;}=""; public string Notes{get;set;}=""; }}
